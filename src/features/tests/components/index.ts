@@ -1,0 +1,1 @@
+export {default as IndicationsFlter} from "./indications-filters"

@@ -1,0 +1,30 @@
+.header { display: flex; justify-content: center; align-items: center; background: var(--color-background); }
+.main { display: flex; justify-content: center; padding: 48px 20px; }
+.container { width: 100%; max-width: 1320px; display: flex; flex-direction: column; gap: 28px; }
+.heading { text-align: center; }
+.heading h1 { font-size: clamp(24px, 3vw, 32px); }
+.heading p { margin-top: 12px; color: #62748a; line-height: 1.7; }
+.containerData { background: var(--color-background); padding: clamp(20px, 3vw, 30px); border-radius: 20px; min-height: 300px; }
+.footer { background: var(--color-primary); border-radius: 30px 30px 0 0; display: flex; justify-content: center; width: 100%; }
+.skeletonCatalog { display: grid; gap: 24px; }
+.skeleton { border-radius: 8px; background: #e8edf2; animation: pulse 1.5s ease-in-out infinite; }
+.skeletonSearch { width: 100%; height: 48px; }
+.skeletonCategories { display: flex; flex-wrap: wrap; gap: 12px; }
+.skeletonCategory { width: 112px; height: 32px; border-radius: 20px; }
+.skeletonCount { width: 160px; height: 18px; }
+.skeletonGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.skeletonCard { display: flex; flex-direction: column; gap: 14px; padding: 24px; border: 1px solid #dce3eb; border-radius: 14px; background: white; }
+.skeletonTitle { width: 75%; height: 24px; }
+.skeletonLine { width: 100%; height: 16px; }
+.skeletonLink { width: 140px; height: 20px; margin-top: 12px; }
+.errorPanel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.errorIcon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; color: var(--color-primary); background: var(--ui-hover); }
+.errorPanel h2 { font-size: 18px; font-weight: 500; line-height: 1.5; }
+.errorPanel p { max-width: 420px; color: #62748a; font-size: 14px; line-height: 1.7; }
+.errorPanel button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--ui-border); border-radius: 8px; background: white; color: var(--color-primary); font: inherit; font-size: 14px; cursor: pointer; }
+.errorPanel button:hover { background: var(--ui-hover); }
+.errorPanel button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+@media (max-width: 1000px) { .skeletonGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .skeletonGrid { grid-template-columns: minmax(0, 1fr); } }
