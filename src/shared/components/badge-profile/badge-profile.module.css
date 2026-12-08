@@ -1,0 +1,15 @@
+.container{
+    border-radius: 100%;
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+
+}
+.icon{
+    color: var(--color-background);
+    
+}

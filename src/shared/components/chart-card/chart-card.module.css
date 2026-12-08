@@ -1,0 +1,6 @@
+.card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--ui-border); border-radius: 7px; background: var(--color-background); overflow: hidden; }
+.heading { display: grid; gap: 5px; padding: 22px 20px 0; }
+.heading h2 { font-size: 19px; color: var(--color-text); font-weight: 500; }
+.heading p, .footer { color: var(--ui-muted-strong); font-size: 14px; line-height: 1.6; }
+.content { flex: 1; min-width: 0; padding: 20px; }
+.footer { padding: 20px; border-top: 1px solid var(--ui-border); background: var(--ui-subtle); }

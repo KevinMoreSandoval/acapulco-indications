@@ -1,0 +1,24 @@
+.container{
+    width: 100%;
+    position: absolute;
+    max-width: 250px;
+    background-color: var(--color-background);
+    margin-top: 150px;
+    right: 0;
+    border-radius: 20px;
+    box-shadow: 2px 2px 20px 1px rgba(0, 0, 0, 0.2);
+}
+.subtitle{
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--color-gray);
+}
+.item{
+    width: 100%;
+    border-bottom: var(--color-gray);
+    height: 50px;
+    padding: 10px 15px;
+    display: flex;
+    gap: 10;
+    text-decoration: none;
+    color: var(--color-secondary);
+}

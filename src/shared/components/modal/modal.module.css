@@ -1,0 +1,16 @@
+.dialog { position: fixed; inset: 0; width: min(580px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 20px; border: 1px solid var(--ui-border); border-radius: 14px; background: white; color: var(--color-text); overflow-y: auto; box-shadow: 0 24px 80px #10254033; }
+.wide { width: min(740px, calc(100% - 32px)); }
+.dialog::backdrop { background: var(--ui-overlay); }
+.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+.heading { min-width: 0; }
+.header h2 { font-size: 20px; font-weight: 500; line-height: 1.5; }
+.heading p { margin-top: 6px; color: var(--ui-muted); font-size: 14px; line-height: 1.7; }
+.header button { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--ui-muted-strong); cursor: pointer; }
+.header button:hover { background: var(--ui-hover); }
+.header button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .dialog { width: calc(100% - 24px); max-height: calc(100dvh - 24px); padding: 16px; }
+  .header h2 { font-size: 18px; }
+  .heading p { font-size: 13px; line-height: 1.6; }
+}

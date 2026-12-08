@@ -1,0 +1,113 @@
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  color: color-mix(in srgb, var(--color-text) 85%, var(--color-background));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.required {
+  margin-left: 5px;
+  color: #d92d20;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-background));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-primary) 2%, var(--color-background));
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.control:hover:not(:has(:disabled)) {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
+}
+
+.control:focus-within {
+  border-color: var(--ui-focus);
+  background: var(--color-background);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-focus) 15%, transparent);
+}
+
+.control[data-invalid="true"],
+.control[data-invalid="true"]:hover {
+  border: 1px solid #d92d20;
+  background: #fffafa;
+}
+
+.control[data-invalid="true"]:focus-within {
+  box-shadow: 0 0 0 3px rgb(217 45 32 / 10%);
+}
+
+.control:has(:disabled) {
+  opacity: 0.6;
+  background: var(--color-withe);
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 15px;
+  border: 0;
+  outline: none;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  caret-color: var(--color-primary);
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--color-text) 55%, var(--color-background));
+  opacity: 1;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.input:autofill {
+  -webkit-text-fill-color: var(--color-text);
+  box-shadow: inset 0 0 0 100px var(--color-background);
+}
+
+.error {
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .field {
+    gap: 6px;
+  }
+
+  .label {
+    font-size: 13px;
+  }
+
+  .control {
+    min-height: 44px;
+  }
+
+  .input {
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}

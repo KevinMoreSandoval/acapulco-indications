@@ -1,0 +1,33 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #edf3f8;
+}
+
+.card {
+  width: min(100%, 560px);
+  padding: clamp(24px, 5vw, 48px);
+  display: grid;
+  gap: 20px;
+  border-radius: 20px;
+  background: var(--color-background);
+  box-shadow: 0 12px 36px #104c8014;
+  overflow-wrap: anywhere;
+}
+
+.brand { color: var(--color-primary); font-weight: 600; }
+.card h1 { font-size: clamp(24px, 4vw, 32px); }
+.actions { display: grid; gap: 20px; }
+.actions a { color: var(--color-primary); }
+.actions button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  color: white;
+  background: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.actions button:disabled { opacity: .65; cursor: wait; }

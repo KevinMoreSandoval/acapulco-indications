@@ -1,49 +1,67 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+body {
+  font-family: var(--font-poppins), sans-serif;
+  background-color: var(--color-withe);
+  color: var(--color-secondary);
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+:root {
+  --color-primary: #104c80;
+  --color-primary-opacity: rgb(16, 76, 128, 0.5);
+  --color-secondary: #212121;
+  --color-background: #ffffff;
+  --color-withe: #E8E8E8;
+  --color-text: #212121;
+  --color-gray: #7575752d;
+  --ui-label: #45566c;
+  --ui-muted: #62748a;
+  --ui-muted-strong: #586b82;
+  --ui-border: #dce3eb;
+  --ui-page: #f4f7fb;
+  --ui-subtle: #f7f9fc;
+  --ui-field: #f8fafc;
+  --ui-hover: #edf3f9;
+  --ui-selection: #edf3fa;
+  --ui-selection-text: var(--color-primary);
+  --ui-action: var(--color-primary);
+  --ui-action-hover: color-mix(in srgb, var(--color-primary) 85%, black);
+  --ui-action-text: #ffffff;
+  --ui-focus: var(--color-primary);
+  --ui-accent: var(--color-primary);
+  --ui-icon: #627d9b;
+  --ui-overlay: rgb(15 23 42 / 45%);
+  --chart-primary: var(--color-primary);
+  --chart-secondary: #7694c2;
+  --chart-tertiary: #526fbb;
+}
+
+[data-theme="superadmin"] {
+  --color-primary: #212121;
+  --color-primary-opacity: rgb(33 33 33 / 50%);
+  --color-text: #212121;
+  --ui-label: #404040;
+  --ui-muted: #686868;
+  --ui-muted-strong: #585858;
+  --ui-border: #dedede;
+  --ui-page: #f7f7f7;
+  --ui-subtle: #f3f3f3;
+  --ui-field: #fafafa;
+  --ui-hover: #efefef;
+  --ui-selection: #e5fcef;
+  --ui-selection-text: #135c38;
+  --ui-action: #11ed85;
+  --ui-action-hover: #0fd477;
+  --ui-action-text: #212121;
+  --ui-focus: #11ed85;
+  --ui-accent: #11ed85;
+  --ui-icon: #686868;
+  --ui-overlay: rgb(33 33 33 / 45%);
+  --chart-primary: #212121;
+  --chart-secondary: #11ed85;
+  --chart-tertiary: #777777;
 }

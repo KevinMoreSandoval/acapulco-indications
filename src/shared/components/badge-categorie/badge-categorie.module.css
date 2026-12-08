@@ -1,0 +1,49 @@
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #e0e4eb;
+    border-radius: 999px;
+    background: white;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.badge svg {
+    flex-shrink: 0;
+}
+
+.label {
+    color: #475569;
+}
+
+.badge:hover {
+    border-color: currentColor;
+}
+
+.active {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.active .label {
+    color: inherit;
+}
+
+.badge:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .badge {
+        width: 100%;
+        padding: 8px;
+        font-size: 14px;
+    }
+}

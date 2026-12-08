@@ -1,0 +1,36 @@
+.container {
+    height: 100px;
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.sectionLogo {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 10;
+}
+
+.sede {
+    border-left: 2px solid #104c804d;
+    padding-left: 10px;
+    height: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+}
+
+.titleSede {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.subtitleSede {
+    color: var(--color-primary);
+    font-weight: 200;
+}
