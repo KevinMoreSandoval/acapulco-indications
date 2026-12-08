@@ -1,0 +1,37 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 10px;
+  border-right: 1px solid #383838;
+  background: #212121;
+  color: #f5f5f5;
+}
+
+.brandRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: #f5f5f5; text-decoration: none; }
+.brandMark { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; overflow: hidden; border-radius: 12px; }
+.brandLogo { display: block; flex-shrink: 0; width: auto; max-width: none; height: 44px; }
+.brandText { display: grid; gap: 2px; min-width: 0; }
+.brandName { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.brand small { display: block; color: #b0b0b0; font-size: 13px; font-weight: 400; line-height: 1.5; }
+.body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; margin-top: 36px; gap: 32px; }
+.footer { flex-shrink: 0; margin-top: 20px; }
+.label { padding: 0 10px; color: #b0b0b0; font-size: 13px; font-weight: 500; line-height: 1.5; }
+.navigation ul { display: grid; gap: 4px; margin-top: 10px; list-style: none; }
+.link { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 10px; border-radius: 6px; color: #dedede; font-size: 15px; line-height: 1.5; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
+.link svg { flex-shrink: 0; color: var(--ui-accent); }
+.link:hover { background: #2c2c2c; color: #ffffff; }
+.active, .active:hover { background: #333333; color: #ffffff; font-weight: 500; }
+.brand:focus-visible, .link:focus-visible, .sidebar button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+
+.collapsed .brandRow { justify-content: center; padding: 0; }
+.collapsed .brandText, .collapsed .linkText { display: none; }
+.collapsed .label { height: 19.5px; padding: 0; visibility: hidden; }
+.collapsed .link { justify-content: center; gap: 0; padding: 10px 0; }
+
+@media (max-width: 767px) {
+  .sidebar { position: static; height: 100dvh; border-right: 0; }
+}
