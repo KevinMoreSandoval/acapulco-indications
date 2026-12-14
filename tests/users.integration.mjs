@@ -60,7 +60,7 @@ test("user management with permissions, filtering and browser CRUD", async t => 
   });
   t.after(() => next.kill());
   await waitFor(async () => (await fetch(`${origin}/login`)).ok, "Next.js");
-  const manifest = JSON.parse(await readFile(".next/server/server-reference-manifest.json", "utf8"));
+  const manifest = JSON.parse(await readFile(`${process.env.NEXT_BUILD_DIR ?? ".next"}/server/server-reference-manifest.json`, "utf8"));
   const action = (name, args) => fetch(`${origin}/superadmin/usuarios`, { method: "POST", headers: {
     "Next-Action": Object.entries(manifest.node).find(([, value]) => value.exportedName === name)[0],
     "Content-Type": "application/json", Origin: origin, Cookie: "acapulco_session=test-session",
@@ -89,9 +89,9 @@ test("user management with permissions, filtering and browser CRUD", async t => 
     const clickText = text => evaluate(`Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(text)} && button.getClientRects().length)?.click()`);
     const setText = (selector, value) => evaluate(`(() => { const input = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)}); input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await waitFor(() => bodyContains("Juan Carlos Vargas"), "users table");
-    await waitFor(() => evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Mi perfil\"] img')?.naturalWidth > 0"), "profile photo");
-    assert.match(await evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Mi perfil\"]').innerText"), /Admin Sistema/);
-    assert.match(await evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Mi perfil\"]').innerText"), /super@example.com/);
+    await waitFor(() => evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Opciones de sesión de Admin Sistema\"] img')?.naturalWidth > 0"), "profile photo");
+    assert.match(await evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Opciones de sesión de Admin Sistema\"]').innerText"), /Admin Sistema/);
+    assert.match(await evaluate("document.querySelector('#desktop-sidebar [aria-label=\"Opciones de sesión de Admin Sistema\"]').innerText"), /super@example.com/);
     await mkdir(".next/test-artifacts", { recursive: true });
     const desktop = await command("Page.captureScreenshot", { captureBeyondViewport: true });
     await writeFile(".next/test-artifacts/users-desktop.png", Buffer.from(desktop.data, "base64"));
@@ -122,7 +122,7 @@ test("user management with permissions, filtering and browser CRUD", async t => 
     await waitFor(() => evaluate("!!document.querySelector('dialog[open] [role=listbox]')"), "role options inside modal");
     await evaluate(`Array.from(document.querySelectorAll('dialog[open] [role=option]')).find(option => option.textContent.trim() === 'Administrador de laboratorio').click()`);
     await clickText("Guardar usuario");
-    await waitFor(() => bodyContains("Usuario creado correctamente."), "created user");
+    await waitFor(() => bodyContains("Usuario creado. Se envió la invitación"), "created user");
     assert.equal(users.length, 4);
     assert.equal(Object.hasOwn(writes.at(-1).body, "password"), false);
     assert.deepEqual(writes.at(-1).body.roleIds, [adminRole]);
@@ -159,7 +159,7 @@ test("user management with permissions, filtering and browser CRUD", async t => 
     await waitFor(() => evaluate("!!document.querySelector('dialog[open]')"), "failure dialog");
     for (const [id, value] of [["user-first-name", "Test"], ["user-last-name", "Error"], ["user-email", "error@example.com"]]) await setText(`#${id}`, value);
     await clickText("Guardar usuario");
-    await waitFor(() => bodyContains("No se pudo completar la operación"), "save failure");
+    await waitFor(() => bodyContains("No se pudo enviar el correo de invitación"), "save failure");
     assert.ok(await evaluate("!!document.querySelector('dialog[open]')"));
     assert.equal(users.length, 3);
     await clickText("Cancelar");

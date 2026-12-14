@@ -6,6 +6,7 @@ import { apiRequest, ApiError } from "@/lib/api/api-client";
 import { requireUser, SESSION_COOKIE } from "@/features/auth/services/session";
 import { getUserHome } from "@/features/auth/types/session";
 import type { SuperadminDashboardMetrics } from "../types/dashboard";
+import { isUuid } from "@/shared/utils/uuid";
 
 export async function getDashboardMetrics(): Promise<SuperadminDashboardMetrics> {
   await requireUser("SUPER_ADMIN");
@@ -24,7 +25,7 @@ export async function getDashboardMetrics(): Promise<SuperadminDashboardMetrics>
       || !metrics.testsByCategory.every(item => item && (item.categoryId === null || (isCount(item.categoryId) && item.categoryId > 0))
         && typeof item.name === "string" && isCount(item.totalTests))
       || metrics.testsByCategory.reduce((sum, item) => sum + item.totalTests, 0) !== metrics.totalTests
-      || !metrics.mostViewed.every(item => item && isCount(item.analysisId) && item.analysisId > 0
+      || !metrics.mostViewed.every(item => item && isUuid(item.analysisId)
         && typeof item.name === "string" && isCount(item.visits) && item.visits > 0
         && isCount(item.uniqueVisitors) && item.uniqueVisitors <= item.visits)
       || metrics.mostViewed.length > 8

@@ -14,6 +14,7 @@ function failure(error: unknown): UserActionResult {
     if (error.status === 409) return { success: false, error: "No se pudo guardar el cambio: el correo ya está registrado o la cuenta no permite esta operación." };
     if (error.status === 404) return { success: false, error: "El usuario ya no está disponible. Actualiza el listado." };
     if (error.status === 400) return { success: false, error: "Revisa los datos y los roles seleccionados." };
+    if (error.status === 503) return { success: false, error: "No se pudo enviar el correo de invitación. Revisa la configuración de Gmail e intenta nuevamente." };
   }
   return { success: false, error: "No se pudo completar la operación. Intenta nuevamente." };
 }
@@ -48,5 +49,20 @@ export async function deleteUser(id: string): Promise<UserActionResult> {
   catch (error) { return failure(error); }
   revalidatePath("/superadmin/usuarios");
   revalidatePath("/superadmin");
+  return { success: true };
+}
+
+export async function resendInvitation(id: string): Promise<UserActionResult> {
+  if (typeof id !== "string" || !uuid.test(id)) return { success: false, error: "Usuario inválido." };
+  const context = await getUsersContext([]);
+  if (!["USERS_CREATE", "USER_ROLES_MANAGE"].every(permission => context.user.permissions.includes(permission))) return failure(new ApiError(403));
+  try {
+    await apiRequest(`user-management/${id}/invitation`, { method: "POST", headers: context.headers });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) return { success: false, error: "Esta cuenta no tiene una invitación pendiente válida. Actualiza el listado." };
+    if (error instanceof ApiError && error.status === 429) return { success: false, error: "Espera un minuto antes de reenviar la invitación." };
+    return failure(error);
+  }
+  revalidatePath("/superadmin/usuarios");
   return { success: true };
 }

@@ -1,5 +1,7 @@
 .container {
-    height: 100px;
+    min-height: 100px;
+    padding: 16px;
+    gap: 20px;
     width: 100%;
     max-width: 1320px;
     display: flex;
@@ -11,9 +13,11 @@
 .sectionLogo {
     display: flex;
     align-items: center;
-    height: 100%;
-    gap: 10;
+    min-width: 0;
+    gap: 10px;
 }
+
+.sectionLogo > img { flex-shrink: 0; width: 150px; height: auto; }
 
 .sede {
     border-left: 2px solid #104c804d;
@@ -33,4 +37,16 @@
 .subtitleSede {
     color: var(--color-primary);
     font-weight: 200;
+}
+
+@media (max-width: 600px) {
+    .container { min-height: 88px; gap: 12px; }
+    .sectionLogo { gap: 8px; }
+    .sectionLogo > img { width: 96px; }
+    .sede { min-width: 0; height: auto; min-height: 48px; padding-left: 8px; }
+    .titleSede { font-size: 12px; line-height: 1.5; }
+    .subtitleSede { font-size: 11px; line-height: 1.5; }
+}
+@media (max-width: 380px) {
+    .sectionLogo > img { width: 76px; }
 }

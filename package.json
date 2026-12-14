@@ -2,11 +2,18 @@
   "name": "lab-indications",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:integration": "node --test --test-concurrency=1 tests/*.integration.mjs",
     "test:auth": "node --test tests/auth.integration.mjs",
     "test:views": "node --test tests/analysis-views.integration.mjs",
     "test:users": "node --test tests/users.integration.mjs"

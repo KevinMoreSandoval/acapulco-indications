@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft, X } from "lucide-react";
+import { ChevronRight, PanelLeft, X } from "lucide-react";
 import type { SessionProfile } from "@/features/auth/types/session";
 import SidebarProfile from "@/shared/components/sidebar-profile";
 import { laboratoryNavigation } from "../../config/navigation";
+import { LaboratoryBreadcrumbContext, type AnalysisBreadcrumb } from "./breadcrumb-context";
 import styles from "./laboratory-shell.module.css";
 
 function isActive(pathname: string, href: string) {
@@ -30,10 +31,11 @@ function LaboratorySidebar({ profile, collapsed = false, onNavigate }: {
       <nav className={styles.navigation} aria-label="Navegación de laboratorio">
         <p className={styles.label}>Laboratorio</p>
         <ul>
-          {laboratoryNavigation.map(({ label, href, icon: Icon }) => (
+          {laboratoryNavigation.map(({ label, href, icon: Icon, openInNewTab }) => (
             <li key={href}>
               <Link href={href} className={`${styles.link} ${isActive(pathname, href) ? styles.active : ""}`}
-                aria-current={isActive(pathname, href) ? "page" : undefined} aria-label={label}
+                target={openInNewTab ? "_blank" : undefined} rel={openInNewTab ? "noopener noreferrer" : undefined}
+                aria-current={isActive(pathname, href) ? "page" : undefined} aria-label={openInNewTab ? `${label} (se abre en una pestaña nueva)` : label}
                 title={collapsed ? label : undefined} onClick={onNavigate}>
                 <Icon size={20} aria-hidden="true" /><span className={styles.linkText}>{label}</span>
               </Link>
@@ -51,9 +53,11 @@ function LaboratorySidebar({ profile, collapsed = false, onNavigate }: {
 export default function LaboratoryShell({ children, profile }: { children: ReactNode; profile: SessionProfile }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [breadcrumb, setBreadcrumb] = useState<AnalysisBreadcrumb | null>(null);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const currentModule = laboratoryNavigation.find(item => isActive(pathname, item.href));
+  const analysisBreadcrumb = breadcrumb?.pathname === pathname ? breadcrumb : null;
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -72,6 +76,7 @@ export default function LaboratoryShell({ children, profile }: { children: React
   }, [mobileOpen]);
 
   return (
+    <LaboratoryBreadcrumbContext.Provider value={setBreadcrumb}>
     <div className={`${styles.shell} ${collapsed ? styles.collapsed : ""}`}>
       <a className={styles.skipLink} href="#laboratory-content">Ir al contenido</a>
       <div id="laboratory-desktop-sidebar" className={styles.desktopSidebar}>
@@ -102,12 +107,19 @@ export default function LaboratoryShell({ children, profile }: { children: React
             }}>
             <PanelLeft size={20} aria-hidden="true" />
           </button>
-          <nav className={styles.location} aria-label="Módulo actual">
-            <span aria-current="page">{currentModule?.label ?? "Laboratorio"}</span>
+          <nav className={styles.location} aria-label="Ruta de navegación">
+            <ol className={styles.breadcrumbs}>
+              {analysisBreadcrumb ? <>
+                <li><Link href="/admin/pruebas">Pruebas</Link></li>
+                <li><ChevronRight size={16} aria-hidden="true" /><span>{analysisBreadcrumb.analysisName}</span></li>
+                <li><ChevronRight size={16} aria-hidden="true" /><span aria-current="page">{analysisBreadcrumb.sectionLabel}</span></li>
+              </> : <li><span aria-current="page">{currentModule?.label ?? "Laboratorio"}</span></li>}
+            </ol>
           </nav>
         </header>
         <main id="laboratory-content" className={styles.content} tabIndex={-1}>{children}</main>
       </div>
     </div>
+    </LaboratoryBreadcrumbContext.Provider>
   );
 }

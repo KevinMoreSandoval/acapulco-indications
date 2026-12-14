@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { test } from "node:test";
+import { analysisId } from "./helpers/analysis-ids.mjs";
 import { openBrowser, waitFor } from "./helpers/browser.mjs";
 
 // Exercise the compiled Next.js app over HTTP against an isolated backend contract.
@@ -16,7 +17,7 @@ test("login, roles, session validation, CSRF and logout", async t => {
   let dashboardMetrics = {
     totalTests: 97, publishedTests: 81, draftTests: 16, activeUsers: 23, visitsLast30Days: 7654,
     testsByCategory: [{ categoryId: 1, name: "Bioquímica", totalTests: 60 }, { categoryId: 2, name: "Hematología", totalTests: 37 }],
-    mostViewed: [{ analysisId: 1, name: "Hemograma", visits: 2000, uniqueVisitors: 1500 }],
+    mostViewed: [{ analysisId: analysisId(1), name: "Hemograma", visits: 2000, uniqueVisitors: 1500 }],
   };
   let dashboardRequests = 0;
   const backend = createServer(async (request, response) => {
@@ -47,7 +48,7 @@ test("login, roles, session validation, CSRF and logout", async t => {
     }
     if (request.url === "/api/v1/auth/me") { response.end(JSON.stringify(sessions.get(token))); return; }
     if (request.url.startsWith("/api/v1/laboratory-analyses?")) {
-      response.end(JSON.stringify({ content: [{ id: 1, status: "PUBLISHED" }, { id: 2, status: "DRAFT" }], page: 0, totalPages: 1, totalElements: 2 })); return;
+      response.end(JSON.stringify({ content: [{ id: analysisId(1), status: "PUBLISHED" }, { id: analysisId(2), status: "DRAFT" }], page: 0, totalPages: 1, totalElements: 2 })); return;
     }
     if (request.url === "/api/v1/statistics/dashboard") {
       dashboardRequests++;
@@ -78,7 +79,7 @@ test("login, roles, session validation, CSRF and logout", async t => {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   assert.ok(ready, output);
-  const manifest = JSON.parse(await readFile(".next/server/server-reference-manifest.json", "utf8"));
+  const manifest = JSON.parse(await readFile(`${process.env.NEXT_BUILD_DIR ?? ".next"}/server/server-reference-manifest.json`, "utf8"));
   const actionId = name => Object.entries(manifest.node).find(([, entry]) => entry.exportedName === name)[0];
   const action = (name, args, cookie = "", requestOrigin = origin) => fetch(`${origin}/${name === "login" ? "login" : "cuenta"}`, {
     method: "POST", redirect: "manual",

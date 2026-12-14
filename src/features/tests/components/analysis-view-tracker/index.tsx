@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { getVisitorId } from "../../utils/visitor";
 
-export default function AnalysisViewTracker({ analysisId }: { analysisId: number }) {
-  const recordedId = useRef<number | null>(null);
+export default function AnalysisViewTracker({ analysisId }: { analysisId: string }) {
+  const recordedId = useRef<string | null>(null);
 
   useEffect(() => {
     function recordWhenVisible() {

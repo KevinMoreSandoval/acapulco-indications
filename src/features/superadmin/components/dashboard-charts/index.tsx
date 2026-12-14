@@ -13,7 +13,7 @@ export default function DashboardCharts({ metrics }: { metrics: SuperadminDashbo
   ];
   const categories = [...metrics.testsByCategory].sort((a, b) => b.totalTests - a.totalTests || a.name.localeCompare(b.name, "es"))
     .map(item => ({ id: String(item.categoryId ?? "uncategorized"), name: item.name, value: item.totalTests }));
-  const ranking = [...metrics.mostViewed].sort((a, b) => b.visits - a.visits || a.analysisId - b.analysisId).slice(0, 8)
+  const ranking = [...metrics.mostViewed].sort((a, b) => b.visits - a.visits || a.analysisId.localeCompare(b.analysisId)).slice(0, 8)
     .map(item => ({ id: String(item.analysisId), name: item.name, value: item.visits }));
   const leadingCategory = categories[0];
   const leadingTest = ranking[0];

@@ -1,0 +1,9 @@
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 5px; font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.badge svg { flex-shrink: 0; }
+.published { color: #17603d; background: #e8f7ee; }
+.draft { color: #8a5a0a; background: #fff4d6; }
+.archived { color: #475467; background: #f2f4f7; }
+.plain { display: inline-flex; align-items: center; gap: 10px; color: var(--color-text); background: transparent; font-size: inherit; font-weight: 400; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
+.plain svg { flex-shrink: 0; }
+.plain.draft svg { color: var(--ui-muted-strong); }
+.plain.published { color: #17603d; }

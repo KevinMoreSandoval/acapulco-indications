@@ -1,7 +1,8 @@
 import type { LaboratoryDashboardMetrics } from "../types/dashboard";
+import { isUuid } from "../../../shared/utils/uuid.ts";
 
 type CatalogPage = {
-  content: { id: number; status: "DRAFT" | "PUBLISHED" }[];
+  content: { id: string; status: "DRAFT" | "PUBLISHED" }[];
   page: number;
   totalPages: number;
   totalElements: number;
@@ -11,7 +12,7 @@ const isCount = (value: unknown): value is number => typeof value === "number" &
 
 // Read all pages: the catalog API does not offer counts filtered by publication status.
 export async function readLaboratoryMetrics(loadPage: (page: number) => Promise<unknown>): Promise<LaboratoryDashboardMetrics> {
-  const ids = new Set<number>();
+  const ids = new Set<string>();
   const metrics = { totalTests: 0, publishedTests: 0, draftTests: 0 };
   let totalPages = 1;
   let totalElements: number | undefined;
@@ -28,7 +29,7 @@ export async function readLaboratoryMetrics(loadPage: (page: number) => Promise<
     totalPages = result.totalPages;
     totalElements = result.totalElements;
     for (const analysis of result.content) {
-      if (!analysis || !isCount(analysis.id) || analysis.id === 0 || ids.has(analysis.id)
+      if (!analysis || !isUuid(analysis.id) || ids.has(analysis.id)
         || !["DRAFT", "PUBLISHED"].includes(analysis.status)) {
         throw new Error("Respuesta de indicadores de laboratorio inválida.");
       }

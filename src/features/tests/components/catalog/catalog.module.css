@@ -1,5 +1,15 @@
-.catalog { display: grid; gap: 24px; text-align: left; }
-.count { color: #62748a; font-size: 14px; }
+.catalog { display: grid; gap: 20px; text-align: left; }
+.title { margin: 0; color: #152536; font-size: 21px; font-weight: 600; line-height: 1.4; }
+.resultsFooter { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.count { margin: 0; color: #62748a; font-size: 16px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.pagination { display: flex; align-items: center; gap: 10px; color: #62748a; font-size: 16px; white-space: nowrap; }
+.pagination button { display: inline-grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #dce3eb; border-radius: 14px; background: #fff; color: #152536; cursor: pointer; }
+.pagination button:hover:not(:disabled) { border-color: #b7d8f8; background: #f7fbff; }
+.pagination button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.pagination button:disabled { border-color: #e4e8ec; background: #f3f4f5; color: #b9c0c7; cursor: not-allowed; }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .resultsFooter { align-items: flex-start; flex-direction: column; }
+}

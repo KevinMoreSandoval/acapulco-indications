@@ -1,0 +1,23 @@
+.field { display: grid; gap: 8px; min-width: 0; }
+.field > label { color: var(--ui-label); font-size: 14px; line-height: 1.5; }
+.trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; min-height: 40px; padding: 9px 12px; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--color-background); color: var(--color-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.trigger span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trigger svg { flex-shrink: 0; color: var(--ui-muted); }
+.trigger:hover, .trigger[aria-expanded="true"] { background: var(--ui-subtle); }
+.placeholder { color: var(--ui-muted-strong); }
+.calendar { position: fixed; inset: auto; width: 310px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: 0; padding: 6px; overflow-y: auto; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--color-background); color: var(--color-text); box-shadow: 0 4px 14px rgb(0 0 0 / 16%); font-family: inherit; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 10px; }
+.header h3 { color: var(--color-text); font-size: 14px; font-weight: 500; }
+.header > button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--ui-border); border-radius: 5px; background: var(--color-background); color: var(--color-text); cursor: pointer; }
+.calendar table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.calendar th { height: 34px; color: var(--ui-muted-strong); font-size: 12px; font-weight: 400; }
+.calendar td { padding: 2px; text-align: center; }
+.day { display: grid; place-items: center; width: 100%; height: 36px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--color-text); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.day:hover:not(:disabled), .day[aria-current="date"] { background: var(--ui-selection); color: var(--ui-selection-text); }
+.day.outside { color: var(--ui-muted); opacity: .65; }
+.day.selected, .day.selected:hover:not(:disabled) { background: var(--ui-action); color: var(--ui-action-text); opacity: 1; }
+.calendar button:disabled, .trigger:disabled { opacity: .35; cursor: not-allowed; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 8px 4px 2px; border-top: 1px solid var(--ui-border); }
+.footer button { min-height: 30px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--color-primary); font: inherit; font-size: 12px; cursor: pointer; }
+.footer button:hover { background: var(--ui-hover); }
+.trigger:focus-visible, .calendar button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }

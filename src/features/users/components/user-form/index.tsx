@@ -47,7 +47,7 @@ export default function UserForm({ user, roles, currentEmail, onClose, onSaved }
     finally { lock.current = false; setBusy(false); }
   }
   return <Modal title={user ? "Editar usuario" : "Registrar nuevo usuario"}
-    description={user ? "Actualiza los datos y el acceso de esta cuenta." : "Ingresa los datos para registrar un usuario y enviarle su código de activación."}
+    description={user ? "Actualiza los datos y el acceso de esta cuenta." : "El usuario recibirá un correo con un botón para crear su contraseña. El correo indicará la vigencia del enlace."}
     onClose={onClose} busy={busy} size="wide">
     <form className={styles.form} onSubmit={submit} noValidate>
       <fieldset className={styles.fields} disabled={busy || saved}>
@@ -66,7 +66,7 @@ export default function UserForm({ user, roles, currentEmail, onClose, onSaved }
         {self && <p className={styles.help}>Tu cuenta debe conservar el rol de superadmin.</p>}
       </fieldset>
       {notice && <p className={styles.error} role="alert">{notice}</p>}
-      {saved && <p className={styles.success} role="status">{user ? "Usuario actualizado correctamente." : "Usuario creado correctamente."}</p>}
+      {saved && <p className={styles.success} role="status">{user ? "Usuario actualizado correctamente." : "Usuario creado. Se envió la invitación a su correo para que establezca su contraseña."}</p>}
       <footer className={styles.userFormFooter}>
         <button className={styles.secondary} type="button" disabled={busy} onClick={onClose}><X size={19} aria-hidden="true" />Cancelar</button>
         <button className={styles.primary} type="submit" disabled={busy || saved || Object.keys(validateUser(values)).length > 0}><Save size={19} aria-hidden="true" />{saved ? "Guardado" : busy ? "Guardando…" : "Guardar usuario"}</button>

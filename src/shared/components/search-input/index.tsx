@@ -8,11 +8,12 @@ interface Props {
     placeholder?: string;
     ariaLabel?: string;
     className?: string;
+    compact?: boolean;
 }
 
-const SearchInput = ({ placeholder, value, onChange, ariaLabel = "Buscar análisis, vacunas o perfiles", className = "" }: Props) => {
+const SearchInput = ({ placeholder, value, onChange, ariaLabel = "Buscar análisis, vacunas o perfiles", className = "", compact = false }: Props) => {
     return (
-        <div className={`${styles.container} ${className}`}>
+        <div className={`${styles.container} ${compact ? styles.compact : ""} ${className}`} data-expanded={compact && value ? "true" : undefined}>
             <Search
                 size={20}
                 strokeWidth={1.5}

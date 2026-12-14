@@ -1,0 +1,13 @@
+.toast { position: fixed; inset: 20px 20px auto auto; z-index: 1000; display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; align-items: center; gap: 12px; width: min(480px, calc(100vw - 40px)); margin: 0; padding: 18px 20px; border: 1px solid var(--toast-border); border-radius: 8px; background: var(--toast-background); color: var(--toast-text); box-shadow: 0 8px 24px rgb(16 24 40 / 16%); font-size: 14px; line-height: 1.5; }
+.toast:not(:popover-open) { display: none; }
+.create { --toast-background: #ecfdf3; --toast-border: #a6f4c5; --toast-text: #065f46; --toast-icon: #039855; }
+.update { --toast-background: #eff8ff; --toast-border: #b2ddff; --toast-text: #1849a9; --toast-icon: #1570ef; }
+.delete, .error { --toast-background: #fef3f2; --toast-border: #fecdca; --toast-text: #912018; --toast-icon: #d92d20; }
+.order, .publish { --toast-background: #f4f3ff; --toast-border: #d9d6fe; --toast-text: #42307d; --toast-icon: #7a5af8; }
+.icon { display: grid; place-items: center; color: var(--toast-icon); }
+.content { display: grid; gap: 4px; min-width: 0; }
+.content strong { font-size: 15px; font-weight: 600; }
+.content > span { color: inherit; opacity: .8; overflow-wrap: anywhere; }
+.toast button { display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px 0 auto; border: 0; border-radius: 5px; background: transparent; color: inherit; cursor: pointer; }
+.toast button:hover { background: rgb(16 24 40 / 8%); }
+.toast button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

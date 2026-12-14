@@ -1,7 +1,8 @@
 import "server-only";
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, public readonly retryAfter: string | null = null) {
+  constructor(public readonly status: number, public readonly retryAfter: string | null = null,
+    public readonly detail: string | null = null) {
     super("No se pudo completar la solicitud al backend.");
   }
 }
@@ -28,7 +29,19 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     redirect: "error",
     signal: AbortSignal.timeout(timeout),
   });
-  if (!response.ok) throw new ApiError(response.status, response.headers.get("Retry-After"));
+  if (!response.ok) {
+    let detail: string | null = null;
+    if (response.status >= 400 && response.status < 500) {
+      try {
+        const problem: unknown = await response.json();
+        if (problem && typeof problem === "object" && "detail" in problem
+          && typeof problem.detail === "string" && problem.detail.trim()) {
+          detail = problem.detail.trim();
+        }
+      } catch { /* Preserve the HTTP error when its body is empty or is not JSON. */ }
+    }
+    throw new ApiError(response.status, response.headers.get("Retry-After"), detail);
+  }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }

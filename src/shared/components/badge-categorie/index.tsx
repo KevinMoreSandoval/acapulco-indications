@@ -5,6 +5,7 @@ interface Props {
   icon: LucideIcon;
   label: string;
   color?: string;
+  background?: string;
   active?: boolean;
   iconOnly?: boolean;
   onClick?: () => void;
@@ -13,6 +14,7 @@ interface Props {
 const BadgeCategorie = ({ icon: Icon,
   label,
   color = '#0088ff',
+  background = '#eff6ff',
   active = false,
   iconOnly = false,
   onClick, }: Props) => {
@@ -20,7 +22,7 @@ const BadgeCategorie = ({ icon: Icon,
     <button
       type="button"
       className={`${styles.badge} ${active ? styles.active : ''}`}
-      style={{ color }}
+      style={{ color, '--category-background': background } as React.CSSProperties}
       aria-label={iconOnly ? label : undefined}
       aria-pressed={active}
       onClick={onClick}

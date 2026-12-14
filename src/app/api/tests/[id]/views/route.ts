@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ message: "Origen no permitido." }, { status: 403 });
   }
   const { id } = await params;
-  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+  if (!UUID_PATTERN.test(id)) {
     return Response.json({ message: "Prueba inválida." }, { status: 400 });
   }
   let visitorId: unknown;

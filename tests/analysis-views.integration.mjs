@@ -5,6 +5,7 @@ import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { test } from "node:test";
+import { analysisId } from "./helpers/analysis-ids.mjs";
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function listen(server) {
@@ -30,8 +31,13 @@ test("public indications and view tracking", async t => {
   const counted = new Set();
   let viewsUnavailable = false;
   let detailUnavailable = false;
-  const first = { id: 1, name: "Prueba Uno", description: "Descripción Uno", analysisTypeId: 101, status: "PUBLISHED" };
-  const second = { ...first, id: 2, name: "Prueba Dos" };
+  const first = { id: analysisId(1), name: "Prueba Uno", description: "Descripción Uno", analysisTypeId: 101, status: "PUBLISHED" };
+  const second = { ...first, id: analysisId(2), name: "Prueba Dos" };
+  const additional = Array.from({ length: 10 }, (_, index) => ({
+    id: analysisId(index + 3), name: `Prueba ${index + 3}`, description: null, analysisTypeId: 100, status: "PUBLISHED",
+  }));
+  const publishedAnalyses = [first, second, ...additional];
+  const allAnalyses = [...publishedAnalyses, { ...first, id: analysisId(13), name: "Borrador privado", status: "DRAFT" }];
   const backend = createServer(async (request, response) => {
     assert.equal(request.headers.authorization, undefined, "public requests must not forward credentials");
     assert.equal(request.headers.cookie, undefined);
@@ -42,10 +48,17 @@ test("public indications and view tracking", async t => {
     if (url.pathname === "/api/v1/analysis-types") {
       paged([{ id: page ? 101 : 100, name: page ? "Categoría real" : "Otra categoría", description: null }], 2); return;
     }
-    if (url.pathname === "/api/v1/laboratory-analyses") { paged(page ? [second, { ...first, id: 3, name: "Borrador privado", status: "DRAFT" }] : [first], 2); return; }
-    const match = url.pathname.match(/^\/api\/v1\/laboratory-analyses\/(\d+)(?:\/(\w+))?$/);
+    if (url.pathname === "/api/v1/statistics/views/public-ranking") {
+      response.end(JSON.stringify(publishedAnalyses.map((analysis, index) => ({
+        analysisId: analysis.id, visits: publishedAnalyses.length - index,
+      })))); return;
+    }
+    if (url.pathname === "/api/v1/laboratory-analyses") {
+      paged(allAnalyses.slice(page * 10, (page + 1) * 10), 2); return;
+    }
+    const match = url.pathname.match(/^\/api\/v1\/laboratory-analyses\/([0-9a-f-]{36})(?:\/(\w+))?$/);
     if (!match) { response.writeHead(404).end("{}"); return; }
-    const id = Number(match[1]);
+    const id = match[1];
     const section = match[2];
     if (section === "views") {
       let body = "";
@@ -53,15 +66,15 @@ test("public indications and view tracking", async t => {
       const parsed = JSON.parse(body);
       attempts.push({ id, body: parsed });
       assert.deepEqual(Object.keys(parsed), ["visitorId"]);
-      if (id > 2) { response.writeHead(404).end("{}"); return; }
+      if (![first.id, second.id].includes(id)) { response.writeHead(404).end("{}"); return; }
       if (viewsUnavailable) { response.writeHead(503).end("{}"); return; }
       counted.add(`${id}:${parsed.visitorId}`);
       response.writeHead(204).end(); return;
     }
-    if (id > 2) { response.writeHead(404).end("{}"); return; }
-    if (!section) { response.end(JSON.stringify(id === 1 ? first : second)); return; }
+    if (![first.id, second.id].includes(id)) { response.writeHead(404).end("{}"); return; }
+    if (!section) { response.end(JSON.stringify(id === first.id ? first : second)); return; }
     if (detailUnavailable) { response.writeHead(503).end("{}"); return; }
-    const fields = { instructions: "instruction", conditions: "condition", indications: "indication", interpretations: "interpretation" };
+    const fields = { conditions: "condition", indications: "indication", interpretations: "interpretation" };
     if (!fields[section]) { response.writeHead(404).end("{}"); return; }
     // Two pages intentionally out of display order.
     paged([{ id: page + 1, laboratoryAnalysisId: id, displayOrder: page ? 0 : 1, [fields[section]]: `${section} ${page ? "primero" : "segundo"}` }], 2);
@@ -81,29 +94,29 @@ test("public indications and view tracking", async t => {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin, ...extraHeaders }, body: JSON.stringify(body),
   });
 
-  await t.test("catalog loads all pages and GETs never record visits", async () => {
+  await t.test("catalog loads published pages and GETs never record visits", async () => {
     const html = await (await fetch(`${origin}/test-indications`)).text();
     assert.match(html, /Prueba Uno/);
     assert.match(html, /Prueba Dos/);
-    assert.match(html, /Categoría real/);
+    assert.match(html, /Abrir filtros/);
     assert.doesNotMatch(html, /Borrador privado/);
-    const detail = await (await fetch(`${origin}/test-indications/1`)).text();
+    const detail = await (await fetch(`${origin}/test-indications/${first.id}`)).text();
     assert.match(detail, /indications primero/);
     assert.match(detail, /indications segundo/);
     assert.ok(detail.indexOf("indications primero") < detail.indexOf("indications segundo"));
     assert.equal(attempts.length, 0);
   });
   await t.test("view route validates inputs and forwards only a visitor UUID", async () => {
-    for (const [id, body] of [["0", { visitorId }], ["1", {}], ["1", { visitorId: "bad-id" }]]) {
+    for (const [id, body] of [["0", { visitorId }], ["1", { visitorId }], [first.id, {}], [first.id, { visitorId: "bad-id" }]]) {
       assert.equal((await post(id, body)).status, 400);
     }
-    assert.equal((await post("1", { visitorId }, { Origin: "https://external.example" })).status, 403);
+    assert.equal((await post(first.id, { visitorId }, { Origin: "https://external.example" })).status, 403);
     assert.equal(attempts.length, 0);
-    assert.equal((await post("1", { visitorId, viewedAt: "1999-01-01", email: "ignored" }, { Authorization: "Bearer ignored", Cookie: "acapulco_session=ignored" })).status, 204);
-    assert.deepEqual(attempts.at(-1), { id: 1, body: { visitorId } });
-    assert.equal((await post("999", { visitorId })).status, 404);
+    assert.equal((await post(first.id, { visitorId, viewedAt: "1999-01-01", email: "ignored" }, { Authorization: "Bearer ignored", Cookie: "acapulco_session=ignored" })).status, 204);
+    assert.deepEqual(attempts.at(-1), { id: first.id, body: { visitorId } });
+    assert.equal((await post(analysisId(999), { visitorId })).status, 404);
     viewsUnavailable = true;
-    assert.equal((await post("1", { visitorId })).status, 503);
+    assert.equal((await post(first.id, { visitorId })).status, 503);
     viewsUnavailable = false;
     attempts.length = 0;
     counted.clear();
@@ -149,12 +162,83 @@ test("public indications and view tracking", async t => {
     };
     const navigate = async (path, text) => {
       await command("Page.navigate", { url: `${origin}${path}` });
-      await waitFor(() => evaluate(`location.pathname === ${JSON.stringify(path)} && document.body.innerText.includes(${JSON.stringify(text)})`), text);
+      await waitFor(() => evaluate(`location.pathname === ${JSON.stringify(path)} && document.body.textContent.includes(${JSON.stringify(text)})`), text);
     };
     await command("Page.enable");
+    await command("Emulation.setDeviceMetricsOverride", { width: 1517, height: 900, deviceScaleFactor: 1, mobile: false });
     await navigate("/test-indications", "Prueba Uno");
-    const firstLink = 'a[href="/test-indications/1"]';
-    await waitFor(() => evaluate(`!!document.querySelector(${JSON.stringify(firstLink)})`), "catalog link");
+    await waitFor(() => evaluate(`(() => { const button = document.querySelector('[aria-label="Paginación de pruebas"] button:last-child'); return button && Object.keys(button).some(key => key.startsWith("__reactProps")); })()`), "interactive catalog pagination");
+    const firstLink = `a[href="/test-indications/${first.id}"]`;
+    await waitFor(() => evaluate(`document.querySelector(${JSON.stringify(firstLink)})?.getBoundingClientRect().height > 0`), "catalog link");
+    const desktopDimensions = await evaluate(`(() => {
+      const search = document.querySelector('input[type="search"]')?.parentElement.getBoundingClientRect();
+      const badge = document.querySelector('button[aria-label="Abrir filtros"]')?.getBoundingClientRect();
+      const card = document.querySelector(${JSON.stringify(firstLink)});
+      const cardBounds = card?.getBoundingClientRect();
+      const cards = document.querySelectorAll('section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]');
+      return {
+        searchWidth: search && Math.round(search.width), searchHeight: search && Math.round(search.height),
+        searchOpacity: getComputedStyle(document.querySelector('input[type="search"]')).opacity,
+        badgeHeight: badge && Math.round(badge.height), cardHeight: cardBounds && Math.round(cardBounds.height),
+        cardCount: cards.length,
+        columns: card && getComputedStyle(card.parentElement).gridTemplateColumns.split(" ").length,
+        title: card?.querySelector("span")?.textContent.trim(), cardText: card?.textContent.trim(),
+      };
+    })()`);
+    console.log("Desktop catalog dimensions:", desktopDimensions);
+    assert.ok(desktopDimensions.searchWidth > 560);
+    assert.equal(desktopDimensions.searchHeight, 58);
+    assert.equal(desktopDimensions.searchOpacity, "1");
+    assert.equal(desktopDimensions.badgeHeight, 50);
+    assert.equal(desktopDimensions.cardHeight, 92);
+    assert.equal(desktopDimensions.cardCount, 10);
+    assert.equal(desktopDimensions.columns, 3);
+    assert.equal(desktopDimensions.title, "Prueba Uno");
+    assert.equal(desktopDimensions.cardText, "Prueba Uno");
+    await evaluate(`document.querySelector('[aria-label="Paginación de pruebas"] button:last-child').click()`);
+    await waitFor(() => evaluate(`!!document.querySelector('a[href="/test-indications/${analysisId(11)}"]')`), "second catalog page");
+    const secondPageCount = await evaluate('document.querySelectorAll(\'section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]\').length');
+    console.log("Second catalog page card count:", secondPageCount);
+    assert.equal(secondPageCount, 2);
+    await evaluate(`document.querySelector('[aria-label="Paginación de pruebas"] button:first-child').click()`);
+    await waitFor(() => evaluate(`!!document.querySelector(${JSON.stringify(firstLink)})`), "first catalog page");
+    await evaluate(`document.querySelector('button[aria-label="Abrir filtros"]').click()`);
+    await waitFor(() => evaluate('document.querySelectorAll("dialog[open] input[type=checkbox]").length === 2'), "category checkboxes");
+    assert.equal(await evaluate('!!document.querySelector("dialog[open] input[type=search]")'), false);
+    await evaluate(`document.querySelector('dialog[open] input[value="101"]').click()`);
+    await evaluate('document.querySelector("dialog[open] form").requestSubmit()');
+    await waitFor(() => evaluate(`!document.querySelector("dialog[open]") && document.querySelectorAll('section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]').length === 2`), "applied category filter");
+    assert.equal(await evaluate(`document.querySelectorAll('[aria-label="Categorías aplicadas"] li').length`), 1);
+    await evaluate(`document.querySelector('button[aria-label^="Abrir filtros"]').click()`);
+    await waitFor(() => evaluate('!!document.querySelector("dialog[open]")'), "reopen public filters");
+    assert.equal(await evaluate(`document.querySelector('dialog[open] input[value="101"]').checked`), true);
+    await evaluate(`document.querySelector('dialog[open] input[value="100"]').click()`);
+    await evaluate('document.querySelector("dialog[open] form").requestSubmit()');
+    await waitFor(() => evaluate(`document.querySelectorAll('[aria-label="Categorías aplicadas"] li').length === 2 && document.querySelectorAll('section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]').length === 10`), "multiple categories use union");
+    await evaluate(`document.querySelector('button[aria-label="Quitar categoría Otra categoría"]').click()`);
+    await waitFor(() => evaluate(`document.querySelectorAll('[aria-label="Categorías aplicadas"] li').length === 1 && document.querySelectorAll('section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]').length === 2`), "remove one category badge");
+    await evaluate(`document.querySelector('button[aria-label^="Abrir filtros"]').click()`);
+    await waitFor(() => evaluate('!!document.querySelector("dialog[open]")'), "reopen filters to clear");
+    await evaluate(`[...document.querySelectorAll('dialog[open] button')].find(button => button.textContent.includes("Limpiar filtros")).click()`);
+    await waitFor(() => evaluate(`!document.querySelector("dialog[open]") && !document.querySelector('[aria-label="Categorías aplicadas"]') && document.querySelectorAll('section[aria-label="Pruebas de laboratorio"] a[href^="/test-indications/"]').length === 10`), "cleared public filters");
+    await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    const mobileDimensions = await evaluate(`(() => {
+      const card = document.querySelector(${JSON.stringify(firstLink)});
+      const search = document.querySelector('input[type="search"]')?.parentElement.getBoundingClientRect();
+      const categories = document.querySelector('button[aria-label="Abrir filtros"]');
+      return {
+        columns: card && getComputedStyle(card.parentElement).gridTemplateColumns.split(" ").length,
+        filterWidth: Math.round(categories.getBoundingClientRect().width),
+        cardWidth: card && Math.round(card.getBoundingClientRect().width),
+        searchWidth: search && Math.round(search.width),
+      };
+    })()`);
+    console.log("Mobile catalog dimensions:", mobileDimensions);
+    assert.equal(mobileDimensions.columns, 1);
+    assert.equal(mobileDimensions.filterWidth, 50);
+    assert.ok(mobileDimensions.cardWidth <= 390);
+    assert.ok(mobileDimensions.searchWidth <= 390);
+    await command("Emulation.setDeviceMetricsOverride", { width: 1517, height: 900, deviceScaleFactor: 1, mobile: false });
     await delay(300);
     assert.equal(attempts.length, 0, "catalog and prefetch must not create views");
     await evaluate(`document.querySelector(${JSON.stringify(firstLink)}).click()`);
@@ -162,35 +246,35 @@ test("public indications and view tracking", async t => {
     assert.match(await evaluate("document.body.innerText"), /indications primero/);
     const stored = await evaluate('localStorage.getItem("acapulco.visitorId")');
     assert.equal(attempts[0].body.visitorId, stored);
-    await navigate("/test-indications/1", "indications primero");
+    await navigate(`/test-indications/${analysisId(1)}`, "indications primero");
     await waitFor(() => attempts.length === 2, "reload view");
     assert.equal(attempts[1].body.visitorId, stored);
     assert.equal(counted.size, 1, "backend deduplicates repeat visits");
-    await navigate("/test-indications/2", "Prueba Dos");
+    await navigate(`/test-indications/${analysisId(2)}`, "Prueba Dos");
     await waitFor(() => attempts.length === 3, "second analysis view");
     assert.equal(attempts[2].body.visitorId, stored);
     assert.equal(counted.size, 2);
 
     viewsUnavailable = true;
-    await navigate("/test-indications/1", "indications primero");
+    await navigate(`/test-indications/${analysisId(1)}`, "indications primero");
     await waitFor(() => attempts.length === 4, "failed statistics request");
     await delay(300);
     assert.equal(attempts.length, 4, "no automatic retries");
     assert.match(await evaluate("document.body.innerText"), /indications primero/);
     viewsUnavailable = false;
 
-    await navigate("/test-indications/999", "Prueba no disponible");
+    await navigate(`/test-indications/${analysisId(999)}`, "Prueba no disponible");
     await delay(200);
     assert.equal(attempts.length, 4);
     detailUnavailable = true;
-    await navigate("/test-indications/1", "No se pudo cargar la información de laboratorio");
+    await navigate(`/test-indications/${analysisId(1)}`, "No se pudo cargar la información de laboratorio");
     assert.equal(attempts.length, 4, "failed detail loads must not count");
     detailUnavailable = false;
 
     const visibilityScript = await command("Page.addScriptToEvaluateOnNewDocument", {
       source: 'Object.defineProperty(document, "visibilityState", { configurable: true, get: () => window.testVisibility ?? "hidden" });',
     });
-    await navigate("/test-indications/2", "Prueba Dos");
+    await navigate(`/test-indications/${analysisId(2)}`, "Prueba Dos");
     await delay(200);
     assert.equal(attempts.length, 4, "hidden tabs must wait before recording");
     await evaluate('window.testVisibility = "visible"; document.dispatchEvent(new Event("visibilitychange"));');
@@ -201,7 +285,7 @@ test("public indications and view tracking", async t => {
     await command("Page.removeScriptToEvaluateOnNewDocument", { identifier: visibilityScript.identifier });
 
     await command("Page.addScriptToEvaluateOnNewDocument", { source: 'Storage.prototype.getItem = function() { throw new Error("blocked"); }; Storage.prototype.setItem = function() { throw new Error("blocked"); };' });
-    await navigate("/test-indications/1", "indications primero");
+    await navigate(`/test-indications/${analysisId(1)}`, "indications primero");
     await waitFor(() => attempts.length === 6, "storage fallback");
     assert.match(attempts.at(-1).body.visitorId, /^[0-9a-f-]{36}$/);
   });

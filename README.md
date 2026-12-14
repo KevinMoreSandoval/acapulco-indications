@@ -2,16 +2,34 @@
 
 Frontend con Next.js 16 (App Router), React 19 y TypeScript. La consulta pública está en `/test-indications` y el formulario institucional en `/login`.
 
-## Estado de la integración
+Despliegue: [Producción en Vercel](PRODUCTION.md). Las fuentes Poppins se sirven
+localmente desde `src/app/fonts` y conservan su licencia OFL.
+
+## Requisitos y módulos
+
+- Node.js 24 y npm; instalar dependencias con `npm ci` usando `package-lock.json`.
+- Backend Spring Boot accesible desde el servidor de Next.js.
+- Edge para ejecutar las verificaciones de navegador de las pruebas de integración.
+
+| Ruta | Función |
+| --- | --- |
+| `/test-indications` | Catálogo público, búsqueda y filtros por categoría. |
+| `/test-indications/[id]` | Descripción, condiciones, muestras, preparación e interpretación. |
+| `/login` | Acceso institucional. |
+| `/crear-contrasena` | Definir la contraseña mediante una invitación por correo. |
+| `/admin` y `/admin/pruebas` | Dashboard del laboratorio y administración de pruebas. |
+| `/superadmin` | Indicadores y gráficos. |
+| `/superadmin/pruebas` | Consulta de pruebas y autoría. |
+| `/superadmin/reportes` | Exportación de reportes CSV. |
+| `/superadmin/usuarios` | Gestión de usuarios y reenvío de invitaciones. |
+| `/cuenta` | Información básica de la sesión y cierre de sesión. |
 
 El login está conectado al backend mediante Server Actions y el cliente HTTP de servidor. La sesión utiliza un token Bearer en una cookie HttpOnly. El catálogo, las categorías y el detalle de indicaciones consultan datos reales; las aperturas de detalle registran visitas anónimas.
 
-Contrato revisado el 30 de noviembre de 2026:
-
-- [Swagger UI local](http://localhost:8080/swagger-ui/index.html).
-- [OpenAPI JSON](http://localhost:8080/v3/api-docs), versión declarada `v1`.
-- Sin credenciales, `GET /api/v1/analysis-types?page=0&size=1` respondió `200` y `GET /api/v1/auth/me` respondió `401`.
-- La implementación actual se contrastó con el código del backend: ofrece `POST auth/login`, `GET auth/me` y `POST auth/logout` con tokens Bearer. La observación previa de Swagger con Basic quedó desactualizada.
+La API utiliza tokens Bearer. Su documentación está disponible en desarrollo mediante
+[Swagger UI](http://localhost:8080/swagger-ui/index.html) y
+[OpenAPI JSON](http://localhost:8080/v3/api-docs). El perfil `prod` del backend desactiva
+esas rutas de documentación.
 
 ## Ambientes local y producción
 
@@ -24,12 +42,13 @@ Los archivos deben estar en la raíz, junto a `package.json`.
 | `.env.production.example` | Plantilla de producción | Versionado |
 | `.env.production.local` | Configuración para `npm run build` y `npm start` | Ignorado |
 
-Los archivos `.local` ya se prepararon en este equipo. En un clon nuevo, copiarlos desde sus plantillas sin sobrescribir configuraciones existentes.
+En un clon nuevo, copiar las plantillas sin sobrescribir configuraciones existentes.
+En Vercel, registrar las variables en el proyecto en lugar de subir archivos `.local`.
 
 | Variable | Local | Producción | Uso |
 | --- | --- | --- | --- |
-| `BACKEND_API_URL` | `http://localhost:8080/api/v1` | URL real pendiente, incluyendo `/api/v1` | Base de peticiones desde el servidor de Next.js |
-| `BACKEND_API_TIMEOUT_MS` | `10000` | `10000` | Límite de espera en milisegundos |
+| `BACKEND_API_URL` | `http://localhost:8080/api/v1` | `https://<backend>.vercel.app/api/v1` | Base de peticiones desde el servidor de Next.js |
+| `BACKEND_API_TIMEOUT_MS` | `10000` | `30000` | Límite de espera en milisegundos |
 
 La base incluye `/api/v1`; los servicios agregan rutas relativas como `auth/me`, sin repetir ese prefijo. El cliente valida una URL HTTP(S) y un timeout entero positivo. Sin URL, las solicitudes fallan sin recurrir al backend de desarrollo. El build puede completarse sin URL porque las páginas autenticadas se resuelven por solicitud.
 
@@ -46,7 +65,7 @@ npm run dev
 
 Levantar el backend en `http://localhost:8080`. Abrir `http://localhost:3000/login` o `http://localhost:3000/test-indications`. Reiniciar Next.js después de cambiar variables.
 
-### Producción
+### Comprobar producción localmente
 
 ```powershell
 # Solo si no existe una configuración de producción:
@@ -60,7 +79,29 @@ La URL de producción queda vacía hasta disponer de la dirección real. En host
 
 Prioridad de Next.js: entorno del proceso, `.env.<ambiente>.local`, `.env.local`, `.env.<ambiente>` y `.env`. Evitar un `.env.local` común con la URL de desarrollo porque podría afectar producción si falta la variable específica. Los comandos asignan `development` o `production`; no establecer `NODE_ENV=local`.
 
-En contenedores, `localhost` apunta al contenedor de Next.js. Configurar el nombre de servicio o dirección del backend accesible desde ese servidor.
+### Desplegar ambos proyectos en Vercel
+
+Crear dos proyectos independientes:
+
+| Proyecto | Root Directory | Framework |
+| --- | --- | --- |
+| Frontend | `lab-indications`, si el repositorio contiene ambas carpetas | Next.js |
+| Backend | `acapulco-indications`, si el repositorio contiene ambas carpetas | Container |
+
+Si cada proyecto tiene su propio repositorio, usar la raíz de ese repositorio.
+El backend incluye `Dockerfile.vercel` y `vercel.json` para ejecutar Spring Boot.
+PostgreSQL debe ser externo y persistente.
+
+Para el frontend, usar Node.js 24, `npm ci` y `npm run build`, manteniendo el directorio
+de salida automático de Next.js. Configurar `BACKEND_API_URL` con el dominio estable
+de producción del backend e incluir `/api/v1`. En el backend, configurar
+`APP_PUBLIC_URL=https://<frontend>.vercel.app`, sin rutas adicionales.
+
+Los dominios de ejemplo deben reemplazarse por los reales. Mantener los ambientes
+Preview y Production separados. `.vercelignore` excluye archivos locales, pruebas y
+resultados de compilaciones anteriores de la carga mediante Vercel CLI; los archivos
+con credenciales también están excluidos de Git. Consultar [PRODUCTION.md](PRODUCTION.md)
+para las variables, conectividad y comprobaciones del despliegue.
 
 ## Arquitectura
 
@@ -84,49 +125,62 @@ flowchart LR
     Client --> Backend["Backend /api/v1"]
 ```
 
-| Capa | Responsabilidad prevista |
+| Capa | Responsabilidad |
 | --- | --- |
 | `src/lib/api/api-client.ts` | Cliente exclusivo del servidor; valida configuración, limita las rutas a la base configurada, aplica timeout y `no-store`, e interpreta errores. |
 | `src/features/auth/services/` | Resuelve la cookie, consulta `auth/me` y protege páginas por rol. |
 | `src/features/auth/actions.ts` | Server Actions de login y logout; validan entradas y administran la cookie. |
 | `src/features/tests/services/` | Consulta todas las páginas de tipos, pruebas y secciones públicas; adapta y ordena los detalles. |
 | `src/features/tests/components/analysis-view-tracker/` | Registra una apertura tras mostrar correctamente el detalle en una pestaña visible. |
-| `src/app/api/tests/[id]/views/` | Valida ID, UUID y origen; reenvía el evento público sin credenciales ni fecha del navegador. |
+| `src/app/api/tests/[id]/views/` | Valida UUID de prueba, UUID de visitante y origen; reenvía el evento público sin credenciales ni fecha del navegador. |
 | Hooks y componentes | Muestran carga, validación, errores y resultados. No persisten contraseñas ni acceden al token. |
 
 Las lecturas del catálogo se realizan directamente en servidor; el navegador solo envía eventos a `/api/tests/{id}/views`. No puede suministrar una URL arbitraria para consultar. Login y logout se ejecutan mediante Server Actions.
 
-## Contrato observado en Swagger
+## Contrato de integración
 
 Rutas relativas a `BACKEND_API_URL`. La autenticación vigente utiliza Bearer; Basic es una opción de compatibilidad del backend, deshabilitada por defecto.
 
 | Operación | Acceso documentado | Uso |
 | --- | --- | --- |
 | `GET analysis-types` y `GET analysis-types/{id}` | Público | Tipos de análisis |
+| `GET sample-types` y `GET sample-types/{id}` | Público | Tipos de muestra |
 | `GET laboratory-analyses` y `GET laboratory-analyses/{id}` | Público | Catálogo y detalle |
 | `GET laboratory-analyses/{analysisId}/conditions` | Público | Condiciones |
 | `GET laboratory-analyses/{analysisId}/indications` | Público | Indicaciones |
-| `GET laboratory-analyses/{analysisId}/instructions` | Público | Instrucciones |
 | `GET laboratory-analyses/{analysisId}/interpretations` | Público | Interpretaciones |
 | `POST laboratory-analyses/{analysisId}/views` | Público | Registrar visita con `{ "visitorId": "UUID" }` |
 | `POST auth/login` | Público | Email y contraseña; devuelve token y expiración |
+| `POST auth/password-setup` | Público con token de invitación válido | Establecer la primera contraseña |
 | `GET auth/me` | Bearer | Email, roles y permisos vigentes del usuario activo |
 | `POST auth/logout` | Bearer | Revoca el token actual |
 | Escrituras de catálogo y `PUT laboratory-analyses/{id}/publication` | Bearer y permisos | Crear, editar, eliminar y publicar |
 | Rutas de usuarios, roles y permisos | `SUPER_ADMIN` y permiso correspondiente | Administración |
 | `GET statistics/views` y rutas de auditoría | `SUPER_ADMIN` | Estadísticas y trazabilidad |
 
+En el módulo de laboratorio, **Eliminar prueba** oculta la prueba del listado y de la
+consulta pública. El administrador no ve una sección de archivadas ni puede restaurarlas.
+Las antiguas URLs con `archived=true` redirigen al listado normal y los detalles de
+pruebas eliminadas no están disponibles. El backend conserva contenido, muestras,
+estadísticas y auditoría mediante archivado lógico; la consulta interna y restauración
+quedan reservadas al superadministrador con los permisos correspondientes.
+La confirmación de eliminación bloquea nuevos envíos tras el éxito hasta cerrar el modal.
+
 Los listados de tipos, análisis y sus secciones usan `page` desde `0` y `size` entre `1` y `100`, por defecto `20`. La respuesta contiene `content`, `page`, `size`, `totalElements` y `totalPages`.
 
 `GET laboratory-analyses` solo documenta `page` y `size`: no hay parámetros de búsqueda ni filtro por tipo. Se cargan todas las páginas de un catálogo acotado y se filtra en cliente por texto y categoría real. Para un catálogo grande, conviene implementar búsqueda y filtros paginados en el backend.
 
-`LaboratoryAnalysisResponse` incluye `id`, `name`, `description`, `analysisTypeId` y `status` (`DRAFT` o `PUBLISHED`). Las secciones incluyen su texto y `displayOrder`. Las categorías deben mapearse a IDs reales de `analysis-types`; los valores locales como `biochemistry` no son IDs del backend.
+`LaboratoryAnalysisResponse` incluye `id` UUID, `name`, `description`, `analysisTypeId`,
+`sampleTypeIds`, `status` (`DRAFT` o `PUBLISHED`), `createdAt` y `archivedAt`. Los IDs de
+categorías y muestras son numéricos. Las condiciones, indicaciones e interpretaciones
+admiten hasta 157 caracteres; el orden se ajusta arrastrando cada fila en administración.
+Las selecciones envían los IDs reales de la API, nunca el nombre mostrado.
 
 ## Consulta pública y registro de visitas
 
 1. `/test-indications` carga todas las páginas de tipos y pruebas publicadas desde Next.js, sin credenciales, incluso si el visitante inició sesión como administrador.
 2. El catálogo permite buscar por nombre o descripción y filtrar por el ID real de categoría; muestra estados de carga, vacío y error con reintento.
-3. “Ver indicaciones” abre `/test-indications/{id}`. El servidor carga la prueba y las cuatro secciones completas, ordenadas por `displayOrder` e ID. Una prueba ausente u oculta muestra “Prueba no disponible”.
+3. “Ver indicaciones” abre `/test-indications/{id}`. El servidor carga la descripción, las tres secciones completas ordenadas por `displayOrder` e ID y las muestras asociadas. El detalle usa tarjetas desplegables, dos columnas en escritorio y una columna en tablet y móvil. Una prueba ausente u oculta muestra “Prueba no disponible”.
 4. Solo después de renderizar correctamente el detalle, `AnalysisViewTracker` envía `POST /api/tests/{id}/views` con `{ visitorId }`. Si la pestaña está oculta espera a que sea visible; el catálogo, las precargas y las consultas fallidas no registran visitas.
 5. `acapulco.visitorId` conserva un UUID en localStorage, compartido entre pruebas y recargas. Si el almacenamiento está bloqueado se usa una identidad en memoria durante la navegación de la pestaña. No se utiliza la cuenta del usuario para las estadísticas.
 6. Next.js reenvía el evento a `POST laboratory-analyses/{id}/views`, sin cookies, Authorization, email ni fechas del navegador. El backend asigna la fecha y deduplica por navegador y prueba durante 30 minutos.
@@ -144,7 +198,10 @@ La consulta pública es accesible sin sesión. El backend restringe los resultad
 6. Cada página protegida vuelve a consultar `auth/me`; una cookie o un rol enviado por el navegador no bastan para autorizar. Cambios de roles, desactivación y revocación se reflejan en la siguiente solicitud al servidor. Los permisos siguen siendo responsabilidad del backend en cada operación.
 7. Logout revoca el token en el backend y elimina la cookie. Si el backend falla, muestra un error y permite reintentar conservando la sesión; si devuelve 401, elimina la cookie porque el token ya no es válido.
 
-`/superadmin` muestra por ahora “Has iniciado sesión correctamente”, el correo y la opción de cerrar sesión. `/admin` tiene una entrada independiente para el personal de laboratorio. `/cuenta` es una pantalla autenticada básica y no concede funciones administrativas a roles desconocidos. La consulta pública sigue en `/test-indications`.
+`/superadmin` muestra indicadores, gráficos y acceso a pruebas, reportes y usuarios.
+`/admin` tiene una entrada independiente para el personal de laboratorio. `/cuenta`
+es una pantalla autenticada básica y no concede funciones administrativas a roles
+desconocidos. La consulta pública sigue en `/test-indications`.
 
 Las Server Actions usan POST y la comprobación de Origin/Host incorporada de Next.js contra CSRF. Al desplegar detrás de un proxy, conservar correctamente Host y X-Forwarded-Host; no ampliar orígenes permitidos sin necesidad. El backend recibe Authorization: Bearer construido en el servidor. No se necesita CORS entre navegador y backend.
 
@@ -200,8 +257,12 @@ Server Actions y la cookie HttpOnly; vuelven a verificar rol y permisos antes de
 La interfaz muestra únicamente las acciones permitidas. El formulario no pide contraseña
 ni estado: las cuentas nuevas se crean activas; al editar se conservan el estado y las
 credenciales existentes. Sin contraseña manual, el backend crea una credencial aleatoria
-no expuesta. El envío de códigos y la definición de contraseña mediante activación siguen
-pendientes; estas cuentas nuevas aún no disponen de un mecanismo de acceso entregado al usuario.
+no expuesta y envía una invitación por correo con el botón **Crear mi contraseña**.
+El enlace abre `/crear-contrasena`, vence en 24 horas por defecto y se usa una sola vez.
+La tabla muestra **Contraseña pendiente** y permite reenviar la invitación después de
+un minuto. Cada reenvío invalida el enlace anterior. Si falla el envío, la creación se
+revierte. La recuperación de contraseñas ya establecidas todavía requiere contactar
+a ADARK Solutions; el reenvío de invitaciones no sustituye ese flujo.
 Las operaciones de cuenta, perfil y roles se guardan en una única transacción del backend.
 El formulario elige el rol mediante un select: muestra su nombre, usa el UUID como valor
 y guarda `roleIds: [role.id]`. Si una cuenta antigua tiene varios roles, se conservan mientras no se cambie
@@ -221,7 +282,11 @@ hasta que se cierren; la X está deshabilitada mientras se procesa una operació
 `npm run test:users` requiere build previo y verifica el contrato HTTP y el flujo real en
 Edge con datos simulados aislados. Nunca escribe cuentas en la base de datos real.
 
-Next.js validará entrada y sesión antes de cada escritura. Los permisos devueltos por `auth/me`, como `CATALOG_CREATE`, `CATALOG_UPDATE` y `CATALOG_PUBLISH`, servirán para presentar las acciones; el backend autorizará cada operación. Publicar usa `PUT laboratory-analyses/{id}/publication` con `status: PUBLISHED` o `DRAFT`. Después de guardar se actualizarán o invalidarán los datos afectados.
+Next.js valida entrada y sesión antes de cada escritura. Los permisos devueltos por
+`auth/me`, como `CATALOG_CREATE`, `CATALOG_UPDATE` y `CATALOG_PUBLISH`, determinan las
+acciones visibles; el backend autoriza cada operación. Publicar usa
+`PUT laboratory-analyses/{id}/publication` con `status: PUBLISHED` o `DRAFT`.
+Después de guardar se invalidan los datos afectados.
 
 | Situación | Comportamiento previsto |
 | --- | --- |
@@ -236,21 +301,44 @@ Next.js validará entrada y sesión antes de cada escritura. Los permisos devuel
 
 El backend devuelve errores de autenticación en formato Problem Detail. El cliente normaliza los estados sin mostrar detalles internos. No reintentar automáticamente login ni escrituras. No registrar contraseñas, Authorization ni información personal innecesaria.
 
-## Orden de implementación y validación
-
-1. Implementar configuración y cliente HTTP de servidor: URL, timeout, cancelación y errores. Probar configuración ausente y URL de producción vacía.
-2. Catálogo público, paginación, detalle, búsqueda, categorías y registro de visitas: implementados.
-3. Login, `auth/me`, logout y páginas protegidas por roles: implementados.
-4. Crear el área protegida y las acciones autorizadas; comprobar permisos en backend y evitar caché compartida de respuestas privadas.
-5. Verificar credenciales válidas e inválidas, sesión expirada, usuario sin permisos, backend caído, timeout, respuestas vacías y paginación completa.
-6. Completar URL de producción, conectividad desde Next.js, HTTPS y almacenamiento de sesión compartido si aplica. Ejecutar lint y build antes de desplegar.
+## Validación
 
 ```powershell
-npm run lint
+npm run lint -- --max-warnings=0
+npm run typecheck
+npm test
 npm run build
-npm run test:views
+npm run test:integration
 ```
 
-Validación de autenticación: `npm run test:auth` requiere un build previo. Levanta Next.js y un backend simulado aislado; comprueba login, cookies, redirecciones, revocación, cambios de roles, acceso anónimo, CSRF y errores. No usa credenciales reales ni modifica la base de datos. Las pruebas Java del backend cubren su autenticación y autorización por separado.
+`npm test` ejecuta las pruebas unitarias. `npm run test:integration` ejecuta de forma
+secuencial las pruebas de autenticación, consulta pública, administración de pruebas,
+navegación, invitaciones y usuarios. Requiere build previo y utiliza Next.js con APIs
+simuladas; no modifica la base de negocio ni envía correos reales.
+
+Para comprobar solo autenticación, usar `npm run test:auth` después del build. Comprueba
+login, cookies, redirecciones, revocación, cambios de roles, acceso anónimo, CSRF y
+errores. Las pruebas Java del backend cubren su autenticación y autorización por separado.
 
 `npm run test:views` también requiere build previo. Verifica paginación completa, validación del evento y ausencia de conteos en GET; con Edge prueba navegación real, UUID persistente, recargas, errores de métricas, detalle fallido, pestaña oculta y almacenamiento bloqueado. Usa un perfil temporal y backend simulado. En Windows detecta Edge en su ruta habitual; se puede configurar `EDGE_PATH`. Si no hay Edge, los casos HTTP se ejecutan y el caso de navegador se marca omitido.
+## Categorías en los formularios
+
+El selector de categoría de «Crear prueba» reutiliza `DSASelectField` (Radix) y muestra
+un icono contextual con color. La selección conserva `category.id` y envía
+`analysisTypeId` numérico al backend.
+
+Los iconos y colores se definen en
+`src/features/laboratory/config/category-appearance.ts`, asociados al `code` de dominio
+que devuelve la API. No se resuelven por el nombre visible ni por IDs de ejemplo.
+Los códigos desconocidos o ausentes usan un icono genérico. La misma presentación
+se utiliza en los filtros de pruebas. El backend requiere la migración
+`V7__analysis_type_codes.sql` para identificar las categorías principales.
+
+## Tipos de muestra en las pruebas
+
+Al crear o editar una prueba, el campo opcional «Tipos de muestra» permite marcar
+varias opciones cargadas desde todas las páginas de `GET /api/v1/sample-types`.
+El formulario conserva los IDs numéricos y envía `sampleTypeIds` en las peticiones
+de creación y actualización. Al editar se cargan las asociaciones existentes;
+desmarcar todas envía `[]` para quitarlas. Los nombres solo se usan para mostrar
+las opciones y no se guardan como identificadores.

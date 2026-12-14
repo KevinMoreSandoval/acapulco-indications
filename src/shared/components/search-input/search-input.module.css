@@ -36,3 +36,48 @@
 .input::placeholder {
     color: var(--ui-muted);
 }
+
+.compact {
+    position: relative;
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    min-height: 50px;
+    padding: 0;
+    border-radius: 999px;
+    transition: width 180ms ease, flex-basis 180ms ease;
+}
+
+.compact:focus-within,
+.compact[data-expanded="true"] {
+    flex-basis: min(280px, 100%);
+    width: min(280px, 100%);
+}
+
+.compact .icon {
+    position: absolute;
+    z-index: 1;
+    left: 14px;
+    pointer-events: none;
+}
+
+.compact .input {
+    position: absolute;
+    inset: 0;
+    min-height: 48px;
+    padding: 10px 14px 10px 42px;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.compact:focus-within .input,
+.compact[data-expanded="true"] .input {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .compact,
+    .compact .input {
+        transition: none;
+    }
+}
