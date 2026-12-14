@@ -11,7 +11,8 @@ node_modules
 build
 out
 coverage
-tests
+# Exclude only root-level test suites; src/features/tests is application code.
+/tests/
 *.log
 *.tsbuildinfo
 AGENTS.md
