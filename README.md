@@ -5,6 +5,9 @@ Frontend con Next.js 16 (App Router), React 19 y TypeScript. La consulta públic
 Despliegue: [Producción en Vercel](PRODUCTION.md). Las fuentes Poppins se sirven
 localmente desde `src/app/fonts` y conservan su licencia OFL.
 
+Dominio de la web: [acapulco-indications.vercel.app](https://acapulco-indications.vercel.app/test-indications).
+El dominio de la API se configura por separado en `BACKEND_API_URL`.
+
 ## Requisitos y módulos
 
 - Node.js 24 y npm; instalar dependencias con `npm ci` usando `package-lock.json`.
