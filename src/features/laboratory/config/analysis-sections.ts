@@ -1,4 +1,4 @@
-export const MAX_ANALYSIS_CONTENT_LENGTH = 157;
+export const MAX_ANALYSIS_CONTENT_LENGTH = 250;
 
 export const analysisSections = [
   { key: "conditions", field: "condition", label: "Condiciones", singular: "condición", description: "Define las condiciones necesarias para realizar la prueba." },

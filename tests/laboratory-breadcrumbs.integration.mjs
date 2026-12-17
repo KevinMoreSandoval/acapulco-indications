@@ -86,7 +86,7 @@ test("laboratory detail navigation and publication feedback", { timeout: 60000 }
     await waitFor(() => evaluate(`document.querySelector('[data-toast-notice][role="alert"]')?.textContent.includes(${JSON.stringify(failure.expected)})`), "specific publication error in toast");
     assert.equal(await evaluate('!!document.querySelector(\'dialog[open] [role="alert"]\')'), false);
     assert.equal(analysis.status, "DRAFT");
-    assert.doesNotMatch(await evaluate('document.querySelector("[data-toast-notice]").textContent'), /157 caracteres|conflicto con los datos|Proxy error|Internal database/);
+    assert.doesNotMatch(await evaluate('document.querySelector("[data-toast-notice]").textContent'), /250 caracteres|conflicto con los datos|Proxy error|Internal database/);
     await waitFor(() => evaluate('!document.querySelector(\'dialog[open] button[type="submit"]\').disabled'), "retry enabled");
   }
   publicationFailure = null;
