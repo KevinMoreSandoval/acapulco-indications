@@ -231,7 +231,7 @@ test("laboratory tests use real pagination and permission-checked creation", asy
     };
     const input = { analysisId: analysisId(1), section: "conditions", text: "Texto de prueba", displayOrder: 0 };
     assert.match(await call("saveAnalysisContent", [{ ...input, text: " " }]), /contenido/);
-    assert.match(await call("saveAnalysisContent", [{ ...input, text: "x".repeat(158) }]), /157 caracteres/);
+    assert.match(await call("saveAnalysisContent", [{ ...input, text: "x".repeat(251) }]), /250 caracteres/);
     assert.match(await call("saveAnalysisContent", [{ ...input, section: "..\/users" }]), /Contenido inválido/);
     assert.match(await call("saveAnalysisContent", [{ ...input, displayOrder: -1 }]), /orden del contenido/);
     assert.match(await call("saveAnalysisContent", [{ ...input, displayOrder: 2147483648 }]), /orden del contenido/);
@@ -370,7 +370,7 @@ test("laboratory tests use real pagination and permission-checked creation", asy
       await evaluate(`document.querySelector('#panel-${key} button').click()`);
       await waitFor(() => evaluate('!!document.querySelector("#content-text")'), "content editor");
       assert.equal(await evaluate('!!document.querySelector("#content-order")'), false);
-      assert.equal(await evaluate('document.querySelector("#content-text").maxLength'), 157);
+      assert.equal(await evaluate('document.querySelector("#content-text").maxLength'), 250);
       assert.equal(await evaluate('document.querySelector(\'dialog[open] button[type="submit"]\').disabled'), true);
       await fillContent(`Contenido de ${key}`);
       await evaluate('document.querySelector("dialog[open] form").requestSubmit()');
