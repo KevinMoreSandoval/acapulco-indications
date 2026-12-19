@@ -13,7 +13,10 @@ export default function OpeningHours() {
           <p>Laboratorio clínico · Mz. B, Lt. 26</p>
         </div>
         <OpeningStatusBadge initialOpen={isServiceOpen(new Date())} />
-        <div className={styles.serviceDays}><span className={styles.serviceDay}>Lunes - Sábado</span></div>
+        <div className={styles.serviceDays}>
+          <span>Días de atención</span>
+          <strong className={styles.serviceDay}>De lunes a sábado</strong>
+        </div>
       </div>
       <dl className={styles.schedule}>
         <div className={styles.scheduleRow}>
